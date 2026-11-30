@@ -22,7 +22,7 @@ Download the three files from the
 |---|---|---|
 | `train.zip` | 210 MB | 500 genuine letters: photos and their answers |
 | `known_fakes.zip` | 6 MB | 15 fake letters the elves caught: photos, their text and the name they are signed with. They are not in the test set |
-| `test.zip` | 1.2 GB | 2,924 photos without answers, to build and test with. You are not ranked on these |
+| `test.zip` | 1.2 GB | 2,924 photos of genuine and fake letters, with their answers. You are not ranked on these |
 
 Unzip each file into a folder with the same name (`train`, `known_fakes`, `test`) inside this
 repository's folder. Details: [Data](https://github.com/CNielsen94/santa-hackathon/wiki/Data).

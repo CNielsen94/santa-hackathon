@@ -11,10 +11,11 @@ or `py` both work.
 |---|---|
 | `check_submission.py` | checks that a file has the right format. It knows nothing about the answers |
 | `score.py` | scores your predictions against answer files |
-| `split_train.py` | splits the training letters into letters to build with and letters to score on |
+| `split_train.py` | splits the letters with answers into letters to build with and letters to score on |
 
-The test photos have no answers in this repository, so you can't score a test file yourself.
-Instead you score your pipeline on training letters it has not seen, and on the known fakes.
+The 150 letters you are ranked on stay with the organisers. To score yourself, you set aside some
+of the letters that come with answers (train, test and the known fakes), and score your pipeline
+on those.
 
 ## 1. Get the data
 
@@ -32,7 +33,9 @@ santa-hackathon/
   known_fakes/images/              15 photos of fake letters
   known_fakes/known_fakes.jsonl    their answers
   known_fakes/known_fakes.csv      the same answers as a spreadsheet
-  test/images/                     2,924 photos without answers
+  test/images/                     2,924 photos of genuine and fake letters
+  test/test.jsonl                  their answers
+  test/test.csv                    the same answers as a spreadsheet
   test_ids.txt                     the id of every test photo
 ```
 
@@ -68,30 +71,32 @@ A line from `train/train.jsonl` (shortened):
 | `wishes` | each wish as it is written in the letter, and the workshop that makes it |
 | `workshops` | the workshops of all the wishes together |
 
-All 500 training letters are genuine. `known_fakes/known_fakes.jsonl` has the same fields for the
-15 fake letters, plus `"is_fake": 1`, and no wishes. The test photos also include fake letters, but nobody
-knows how many. The 15 known fakes show what fakes can look like, not how many there are.
+All 500 training letters are genuine. `test/test.jsonl` has the same fields plus `is_fake`: `1` for
+a fake letter, `0` for a genuine one. About 15% of the test letters are fake, and a fake letter has
+no wishes. `known_fakes/known_fakes.jsonl` has 15 more fake letters, with the same fields. The 150
+letters you are ranked on may have a different share of fakes.
 
 ## 3. Set some letters aside
 
-If you build your pipeline with all 500 letters and then score it on the same letters, the score
-looks better than it really is. So split them first:
+If you build your pipeline with letters and then score it on the same letters, the score looks
+better than it really is. So split all the letters with answers first:
 
 ```
-python split_train.py train/train.jsonl --dev 100
+python split_train.py train/train.jsonl test/test.jsonl known_fakes/known_fakes.jsonl --dev 300
 ```
 
-This writes `train/build.jsonl` (400 **build letters**, to build your pipeline with) and
-`train/dev.jsonl` (100 **dev letters**, to score on). Use the same split for the whole hackathon,
-so your scores stay comparable.
+This writes `split/build.jsonl` (3,138 **build letters**, to build your pipeline with) and
+`split/dev.jsonl` (300 **dev letters**, to score on). The split is stratified: every language, and
+fake and genuine letters, have the same share in dev as in all the letters. Use the same split for
+the whole hackathon, so your scores stay comparable. Each letter's `image` is in `train/images/`,
+`test/images/` or `known_fakes/images/`.
 
-Treat the known fakes the same way: look at some of them while you build, and keep the rest for
-checking. If you tune your fake detection until it catches all 15, those 15 can no longer tell you
-how well it works.
+Don't tune anything on the dev letters, the fake threshold included. If you tune your pipeline
+until it scores well on dev, dev can no longer tell you how well it works.
 
 ## 4. Make a predictions file
 
-Run your pipeline on the photos of the 100 dev letters **and** the 15 known fakes, and write one row
+Run your pipeline on the photos of the 300 dev letters, and write one row
 per photo, in exactly the format your code will write
 ([Submission Format](https://github.com/CNielsen94/santa-hackathon/wiki/Submission-Format)).
 You can choose any file name, for example `my_dev_predictions.csv`.
@@ -109,7 +114,7 @@ save from Excel, choose **CSV UTF-8**; the scripts accept both commas and semico
 For your dev predictions, tell the checker which answer files to expect:
 
 ```
-python check_submission.py my_dev_predictions.csv --key train/dev.jsonl known_fakes/known_fakes.jsonl
+python check_submission.py my_dev_predictions.csv --key split/dev.jsonl
 ```
 
 To check that your pipeline runs on the full set and writes a valid file, leave out `--key`; it
@@ -124,7 +129,7 @@ It prints `OK`, or the first 50 problems with their line numbers.
 ## 6. Score your dev predictions
 
 ```
-python score.py --key train/dev.jsonl known_fakes/known_fakes.jsonl --submission my_dev_predictions.csv --only-submitted
+python score.py --key split/dev.jsonl --submission my_dev_predictions.csv --only-submitted
 ```
 
 `--key` takes one or more answer files. `--only-submitted` scores only the letters in your file.
@@ -154,10 +159,10 @@ How to read it:
   your wishes that are real. A wish counts as found if your wording is close to the real one
   ("bike" matches "a bike").
 - **routing**: of the wishes you found, the share you sent to the right workshop.
-- **fake detection**: recall is the share of the known fakes you marked as fake. **Genuine letters
-  wrongly flagged** is the share of dev letters you marked as fake by mistake. Precision depends on
-  how many fakes are in the mix: here about 1 letter in 8 is fake, and other mixes have a different
-  share, so precision will differ there.
+- **fake detection**: recall is the share of the fake dev letters you marked as fake. **Genuine
+  letters wrongly flagged** is the share of genuine dev letters you marked as fake by mistake.
+  Precision depends on how many fakes are in the mix, so it will differ on a mix with a different
+  share of fakes.
 - **Christmas score**: the number the ranking uses (see the README). Your dev mix is not the mix
   of the final letters, so use it to compare versions of your own pipeline, not to predict your final
   score.
@@ -168,8 +173,8 @@ On the final day you hand in the code of your pipeline, not a CSV. The organiser
 letters and score the output with `score.py`. The full requirements are on the
 [Submission Format](https://github.com/CNielsen94/santa-hackathon/wiki/Submission-Format) page.
 
-Practise it. Run your entry point (`run.py`, or the notebook) on a folder of your dev photos, or on
-the 15 known fakes. Then check the CSV with `check_submission.py --key ...` (step 5) and score it with
+Practise it. Run your entry point (`run.py`, or the notebook) on a folder with copies of your dev
+photos. Then check the CSV with `check_submission.py --key ...` (step 5) and score it with
 `score.py --only-submitted` (step 6). That is exactly what the organisers do with the secret letters.
 
 Running a pipeline over all 2,924 test photos can take hours. Save results as you go (for example one line
