@@ -10,6 +10,9 @@ elves need a pipeline that does four things for each photo:
 3. **decides whether the letter is fake**,
 4. **sends every wish** in a genuine letter to the right workshop. A fake letter gets no wishes.
 
+**[Watch the kickoff presentation](https://cnielsen94.github.io/santa-hackathon-deck/)**: Santa
+explains the challenge himself (sound on, runs in the browser).
+
 The full guide is in the **[wiki](https://github.com/CNielsen94/santa-hackathon/wiki)**. Start with
 [Getting Started](https://github.com/CNielsen94/santa-hackathon/wiki/Getting-Started).
 
