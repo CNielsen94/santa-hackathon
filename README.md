@@ -94,5 +94,4 @@ Every letter is synthetic. The texts were written by language models playing chi
 impostors) in 18 languages, then rendered as phone photos of handwritten pages with
 [synthetic-handwriting](https://github.com/CNielsen94/synthetic-handwriting), an open
 handwriting renderer. Its Santa letters example is the generator behind
-this challenge. The organisers' own tools (making the hand-out, final-day scoring) are in
-[`organisers/`](organisers/).
+this challenge.

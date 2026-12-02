@@ -3,5 +3,5 @@ __pycache__/
 *.zip
 *.csv
 
-# organisers: the reference pipeline stays local
-organisers/poc.py
+# organiser tools stay local until after the event
+organisers/
