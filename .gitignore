@@ -2,3 +2,6 @@
 __pycache__/
 *.zip
 *.csv
+
+# organisers: the reference pipeline stays local
+organisers/poc.py

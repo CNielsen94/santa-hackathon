@@ -87,3 +87,12 @@ new letters with the same script.
 ## Rules
 
 Anything goes: any language, library, model, service or AI assistant. The code just has to run as described on the hand-in page.
+
+## How the letters were made
+
+Every letter is synthetic. The texts were written by language models playing children (and a few
+impostors) in 18 languages, then rendered as phone photos of handwritten pages with
+[synthetic-handwriting](https://github.com/CNielsen94/synthetic-handwriting), an open
+handwriting renderer. Its Santa letters example is the generator behind
+this challenge. The organisers' own tools (making the hand-out, final-day scoring) are in
+[`organisers/`](organisers/).
