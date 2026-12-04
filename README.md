@@ -57,7 +57,11 @@ as a starting point, or as an example of a notebook you can hand in.
 
 ## Rules
 
-Anything goes: any language, library, model, service or AI assistant.
+Your pipeline must run by itself on a GPU. It may not call paid services or online model APIs: every
+model it uses is an open one that it downloads and runs there.
+
+Apart from that, anything goes: any language, library or open model, and any AI assistant to help
+you write the code.
 
 ## How the letters were made
 
