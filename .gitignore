@@ -1,7 +1,10 @@
 .DS_Store
 __pycache__/
 *.zip
-*.csv
+
+# the data you download, and your dev split
+letters/
+split/
 
 # organiser tools stay local until after the event
 organisers/

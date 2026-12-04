@@ -1,11 +1,10 @@
-"""Check that a submission file is complete and well-formed. It knows nothing about
+"""Check that the CSV your code wrote has the right format. It knows nothing about
 the answers: it only checks the format.
 
-    python check_submission.py my_team.csv
-        checks a test submission: one row for every test letter in test_ids.txt
+    python check_submission.py dev_output.csv --key split/dev.jsonl
+        also expects one row for every letter in the answer files you give, and no other ids
 
-    python check_submission.py my_dev_predictions.csv --key train/dev.jsonl known_fakes/known_fakes.jsonl
-        checks a dev file: one row for every letter in the answer files you give
+Without --key it checks the columns and values only.
 """
 import argparse
 import csv
@@ -29,17 +28,17 @@ def read_rows(path):
 
 def expected_ids(key_paths):
     if not key_paths:
-        return set(HERE.joinpath("test_ids.txt").read_text(encoding="utf-8").split()), "test"
+        return None
     ids = set()
     for p in key_paths:
         for line in Path(p).read_text(encoding="utf-8").splitlines():
             if line.strip():
                 ids.add(json.loads(line)["id"])
-    return ids, "answer-file"
+    return ids
 
 
 def check(path, key_paths=None):
-    ids, kind = expected_ids(key_paths)
+    ids = expected_ids(key_paths)
     workshops = set(json.loads(HERE.joinpath("workshops.json").read_text(encoding="utf-8")))
     try:
         fieldnames, rows = read_rows(path)
@@ -47,12 +46,12 @@ def check(path, key_paths=None):
         return ["the file is not UTF-8. Save it as 'CSV UTF-8' (in pandas: to_csv(..., encoding='utf-8'))"]
     missing_cols = set(COLUMNS[:-1]) - set(fieldnames)
     if missing_cols:
-        return [f"missing columns: {', '.join(sorted(missing_cols))}. The first line must be: {','.join(COLUMNS)}"]
+        return [f"missing columns: {', '.join(sorted(missing_cols))}. The first line must be: {','.join(COLUMNS[:-1])} (fake_score may follow)"]
     problems = []
     seen = set()
     for n, row in enumerate(rows, start=2):
         lid = (row["id"] or "").strip()
-        if lid not in ids:
+        if ids is not None and lid not in ids:
             hint = " (leave out the '_0.jpg' at the end)" if lid.endswith(".jpg") else ""
             problems.append(f"line {n}: unknown id {lid!r}{hint}")
         if lid in seen:
@@ -89,21 +88,20 @@ def check(path, key_paths=None):
                     raise ValueError
             except ValueError:
                 problems.append(f"line {n}: fake_score must be a number from 0 to 1")
-    if ids - seen:
-        problems.append(f"{len(ids - seen)} {kind} letters have no row")
+    if ids is not None and ids - seen:
+        problems.append(f"{len(ids - seen)} letters in the answer files have no row")
     return problems
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("submission")
-    ap.add_argument("--key", nargs="+", help="check against these answer files instead of the test letters")
+    ap.add_argument("--key", nargs="+", help="answer files: also check that every letter in them has a row")
     a = ap.parse_args()
     found = check(a.submission, a.key)
     for p in found[:50]:
         print(p)
     if len(found) > 50:
         print(f"... and {len(found) - 50} more (fix these first)")
-    print("OK: ready to submit" if not found and not a.key else "OK: the format is right" if not found
-          else f"{len(found)} problem(s)")
+    print("OK: the format is right" if not found else f"{len(found)} problem(s)")
     raise SystemExit(1 if found else 0)

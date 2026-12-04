@@ -1,9 +1,10 @@
-"""Score your predictions against an answer key, with the same metrics the organisers use.
+"""Score the CSV your code wrote against answer files. The organisers compute the Christmas
+score with this same script.
 
-    python score.py --key train/dev.jsonl --submission my_dev_predictions.csv --only-submitted
+    python score.py --key split/dev.jsonl --submission dev_output.csv --only-submitted
 
 Columns: id, is_fake, name, workshops, transcription, wishes (`text=>workshop; ...`),
-and optionally fake_score (0-1). A test letter missing from the submission counts as
+and optionally fake_score (0-1). A letter in the answer files that is missing from the submission counts as
 read wrong: not fake, no name, no text, no wishes.
 
 Stage metrics (one per part of the pipeline):
@@ -83,7 +84,7 @@ def read_rows(path):
     missing = {"id", "is_fake", "name", "workshops", "transcription", "wishes"} - set(rows[0] if rows else [])
     if missing:
         raise SystemExit(f"{path}: missing columns: {', '.join(sorted(missing))}. "
-                         f"The first line must be: id,is_fake,name,workshops,transcription,wishes,fake_score")
+                         f"The first line must be: id,is_fake,name,workshops,transcription,wishes (fake_score may follow)")
     return rows
 
 def load_submission(path):
@@ -96,9 +97,18 @@ def load_submission(path):
             "workshops": {w.strip() for w in (r.get("workshops") or "").split(";") if w.strip()},
             "transcription": r.get("transcription") or "",
             "wishes": parse_wishes(r.get("wishes")),
-            "fake_score": float(score) if score else None,
+            "fake_score": fake_score(score, path, r["id"].strip()),
         }
     return rows
+
+
+def fake_score(text, path, letter_id):
+    if not text:
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        raise SystemExit(f"{path}: fake_score for {letter_id} is {text!r}. It must be a number from 0 to 1, or empty.")
 
 
 def similarity(a, b):
@@ -153,7 +163,7 @@ def score(key_rows, sub):
     labels, fake_scores, all_scored = [], [], True
     for t in key_rows:
         s = sub.get(t["id"], empty)
-        fake = bool(t.get("is_fake", 0))     # train.jsonl has no flag: every letter is genuine
+        fake = bool(t.get("is_fake", 0))     # no flag means genuine
         tp += fake and s["is_fake"]; fp += (not fake) and s["is_fake"]; fn += fake and not s["is_fake"]
         names += norm_name(s["name"]) == norm_name(t["name"])
         cers.append(min(1.0, error_rate(norm(t["transcription"]), norm(s["transcription"]))))
@@ -225,6 +235,9 @@ def main(argv=None):
     sub = load_submission(a.submission)
     if a.only_submitted:
         key_rows = [t for t in key_rows if t["id"] in sub]
+        if not key_rows:
+            raise SystemExit(f"{a.submission}: none of its ids are in the answer files. "
+                             "An id is the photo's file name without '_0.jpg', for example letter-00448b22a084.")
     s = score(key_rows, sub)
     print(json.dumps(s, indent=1) if a.json else as_markdown(s))
     return 0
