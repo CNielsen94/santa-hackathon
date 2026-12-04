@@ -49,6 +49,12 @@ Three scripts let you measure your own pipeline before the final day:
 `split_train.py` sets some letters aside, `check_submission.py` checks the CSV your code wrote, and
 `score.py` scores it. See [Scoring](https://github.com/CNielsen94/santa-hackathon/wiki/Scoring).
 
+## A baseline to start from
+
+[`baseline.ipynb`](baseline.ipynb) is a small pipeline that works from start to finish on a free
+Colab GPU, with two open models as they were released. It scores 63.2 on the secret letters. Use it
+as a starting point, or as an example of a notebook you can hand in.
+
 ## Rules
 
 Anything goes: any language, library, model, service or AI assistant.
