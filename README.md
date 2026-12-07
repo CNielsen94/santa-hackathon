@@ -14,6 +14,9 @@ pipeline (a program) that, for each photo:
 then follow [Getting Started](https://github.com/CNielsen94/santa-hackathon/wiki/Getting-Started).
 Everything else is in the [wiki](https://github.com/CNielsen94/santa-hackathon/wiki).
 
+While you work: the [AI Sloppy Christmas playlist](https://suno.com/playlist/30e32589-774c-4e5f-9d29-32d8243e7fab).
+Listen closely.
+
 ## What you hand in
 
 **Your code, not your results.** On the final day you hand in either a folder with `run.py` and
