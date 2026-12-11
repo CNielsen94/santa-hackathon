@@ -14,6 +14,8 @@ pipeline (a program) that, for each photo:
 then follow [Getting Started](https://github.com/CNielsen94/santa-hackathon/wiki/Getting-Started).
 Everything else is in the [wiki](https://github.com/CNielsen94/santa-hackathon/wiki).
 
+The hackathon is over: **[watch the results show](https://cnielsen94.github.io/santa-hackathon-deck/reveal/)** (sound on).
+
 While you work: the [AI Sloppy Christmas playlist](https://suno.com/playlist/30e32589-774c-4e5f-9d29-32d8243e7fab).
 Listen closely.
 
